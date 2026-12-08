@@ -1,0 +1,18 @@
+# the built binary
+/denied-party-sanctions-screener
+/denied-party-sanctions-screener.exe
+
+# your lists and screening log — never commit them
+*-data.json
+*-data.json.tmp-*
+screening-log.csv
+
+# scratch
+.tmp/
+
+# editor and OS litter
+.DS_Store
+*.swp
+*~
+.idea/
+.vscode/

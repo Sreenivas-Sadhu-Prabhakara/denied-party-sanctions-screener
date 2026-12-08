@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'; connect-src 'self'">
+<meta name="robots" content="noindex, nofollow">
+<title>Denied-Party &amp; Sanctions Screener · Open MSME</title>
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<script src="assets/theme-init.js"></script>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/accent.css">
+<link rel="stylesheet" href="assets/app.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <span class="brand"><span class="dot"></span> Sanctions Screener <span class="tag">Open MSME</span></span>
+    <span class="sp"></span>
+    <span class="tag" id="data-file" title="Where your lists and log are stored"></span>
+    <button class="themer" type="button" data-themer>Theme</button>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <p class="eyebrow">Export · India and the Philippines</p>
+    <h1>Screen a new overseas buyer before you ship</h1>
+    <p class="lede">Check the buyer, consignee and agent against the OFAC SDN, UN, EU and UK sanctions lists you download yourself, raise India SCOMET / dual-use questions about the goods, and keep a timestamped log of every check and every decision for your bank or an audit.</p>
+    <div class="who">
+      <span class="pill">Exporters onboarding a buyer or agent</span>
+      <span class="pill reg">OFAC SDN · UN SC · EU FSF · UK · SCOMET</span>
+      <span class="pill">Runs on your machine — no name leaves it</span>
+    </div>
+  </section>
+
+  <div class="listline" id="listline" aria-live="polite"></div>
+
+  <nav class="tabs seg" aria-label="Sections">
+    <button type="button" data-tab="screen" aria-pressed="true">Screen a deal</button>
+    <button type="button" data-tab="batch" aria-pressed="false">Batch re-screen</button>
+    <button type="button" data-tab="log" aria-pressed="false">Screening log</button>
+    <button type="button" data-tab="lists" aria-pressed="false">Sanctions lists</button>
+    <button type="button" data-tab="settings" aria-pressed="false">Settings</button>
+  </nav>
+
+  <p class="flash" id="flash" role="status" aria-live="polite" hidden></p>
+
+  <!-- ───────── screen ───────── -->
+  <section class="card panel" id="panel-screen">
+    <h2>Who is in this deal?</h2>
+    <p class="hint">Screen every party whose name is on the paperwork: the buyer, the consignee if different, the end user, and any agent or notify party. A country is optional but helps you tell a namesake from the listed party.</p>
+    <form id="screen-form" novalidate>
+      <div id="parties"></div>
+      <div class="btnrow tight">
+        <button class="btn ghost" type="button" id="add-party">Add another party</button>
+      </div>
+
+      <div class="field spaced">
+        <label for="goods">What are you shipping? <span class="hint">product description as on the invoice — checked for SCOMET / dual-use keywords</span></label>
+        <textarea id="goods" rows="3" maxlength="4000" placeholder="e.g. 2 x 5-axis CNC vertical machining centre with controller"></textarea>
+      </div>
+
+      <fieldset class="flags">
+        <legend>End-use red flags <span class="hint">tick any that apply — each one puts the deal up for review</span></legend>
+        <div class="toggles" id="redflags"></div>
+      </fieldset>
+
+      <div class="row2">
+        <div class="field">
+          <label for="reference">Your reference <span class="hint">PI, PO or enquiry number</span></label>
+          <input type="text" id="reference" maxlength="200" autocomplete="off">
+        </div>
+        <div class="field">
+          <label for="by">Screened by <span class="hint">remembered on this computer</span></label>
+          <input type="text" id="by" maxlength="200" autocomplete="name">
+        </div>
+      </div>
+      <div class="btnrow">
+        <button class="btn primary" type="submit" id="screen-btn">Screen and log</button>
+        <button class="btn ghost" type="button" id="screen-reset">Clear form</button>
+      </div>
+    </form>
+    <div id="screen-result"></div>
+  </section>
+
+  <!-- ───────── batch ───────── -->
+  <section class="card panel" id="panel-batch" hidden>
+    <h2>Re-screen your buyer list</h2>
+    <p class="hint">After you import a new version of a list, re-screen everyone you trade with. Choose a CSV with a heading row and a <code>name</code> column; <code>country</code>, <code>role</code> and <code>reference</code> are read if present. Each row is logged as its own screening. Up to 500 names at a time.</p>
+    <div class="field">
+      <label for="batch-file">Buyer list CSV</label>
+      <input type="file" id="batch-file" accept=".csv,text/csv">
+    </div>
+    <div class="btnrow">
+      <button class="btn primary" type="button" id="batch-btn">Screen all and log</button>
+    </div>
+    <div id="batch-result"></div>
+  </section>
+
+  <!-- ───────── log ───────── -->
+  <section class="card panel" id="panel-log" hidden>
+    <h2>Screening log</h2>
+    <p class="hint">Every screening, decision, list import and settings change, newest first. Entries are never edited: a decision is a new entry pointing at the screening it settles. Each entry carries the hash of the one before, so a change to the data file shows up when you verify.</p>
+    <div class="row3">
+      <div class="field">
+        <label for="log-q">Search</label>
+        <input type="text" id="log-q" placeholder="name, reference, ID">
+      </div>
+      <div class="field">
+        <label for="log-kind">Show</label>
+        <select id="log-kind">
+          <option value="">Everything</option>
+          <option value="screening">Screenings</option>
+          <option value="decision">Decisions</option>
+          <option value="list">List imports</option>
+          <option value="settings">Settings changes</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="log-pending">Status</label>
+        <select id="log-pending">
+          <option value="">Any</option>
+          <option value="open">Needs a decision</option>
+        </select>
+      </div>
+    </div>
+    <div class="btnrow tight">
+      <button class="btn ghost" type="button" id="verify-btn">Verify the log</button>
+      <a class="btn ghost" id="log-csv" href="api/log.csv" download>Download as CSV</a>
+    </div>
+    <div id="verify-result"></div>
+    <div class="tablewrap">
+      <table class="breakdown board" id="log-table">
+        <thead><tr><th>ID</th><th>When (UTC)</th><th>By</th><th>Reference</th><th>What</th><th>Outcome</th><th>Decision</th><th></th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p class="empty" id="log-empty" hidden>Nothing in the log yet.</p>
+    <div id="log-detail"></div>
+  </section>
+
+  <!-- ───────── lists ───────── -->
+  <section class="card panel" id="panel-lists" hidden>
+    <h2>Sanctions lists</h2>
+    <p class="hint">This tool never downloads anything. Download each list from its publisher in your browser, then import the file here. Importing a list again replaces the old version, and the import — with the file's SHA-256 — goes into the log, so every screening can be tied to the exact version it ran against.</p>
+    <div id="sources"></div>
+
+    <h3 class="sub">Your own list</h3>
+    <p class="hint">A bank's restricted list, a list a buyer's country publishes, parties you have refused before. A CSV with the heading row <code id="simple-header"></code>; only <code>name</code> is required, and several aliases or countries go in one cell separated by semicolons.</p>
+    <div class="row2">
+      <div class="field">
+        <label for="custom-label">Name of the list</label>
+        <input type="text" id="custom-label" maxlength="80" placeholder="e.g. Bank restricted parties">
+      </div>
+      <div class="field">
+        <label for="custom-file">CSV file</label>
+        <input type="file" id="custom-file" accept=".csv,text/csv">
+      </div>
+    </div>
+    <div class="btnrow tight">
+      <button class="btn ghost" type="button" id="custom-btn">Import my list</button>
+    </div>
+
+    <h3 class="sub">Just trying it out?</h3>
+    <p class="hint">Load six invented names to see how matches, scores and decisions look. The demo list is fictional, says so on every entry, and never counts as a screening: with only the demo list loaded every result reads “not screened”.</p>
+    <div class="btnrow tight">
+      <button class="btn ghost" type="button" id="demo-btn">Load the fictional demo list</button>
+    </div>
+    <div id="import-report"></div>
+  </section>
+
+  <!-- ───────── settings ───────── -->
+  <section class="card panel" id="panel-settings" hidden>
+    <h2>Settings</h2>
+    <p class="hint">None of these figures is set by any regulator: they are this tool's starting points. Every change is written to the log, because a screening is only as strict as the thresholds it ran with.</p>
+    <form id="settings-form" novalidate>
+      <div class="field">
+        <label for="s-business">Your business name <span class="hint">printed on nothing; for your own reference</span></label>
+        <input type="text" id="s-business" maxlength="200">
+      </div>
+      <div class="row3">
+        <div class="field">
+          <label for="s-review">Review from score <span class="hint">50–100</span></label>
+          <input type="number" id="s-review" min="50" max="100" step="1">
+        </div>
+        <div class="field">
+          <label for="s-strong">Strong match from <span class="hint">stop until cleared</span></label>
+          <input type="number" id="s-strong" min="50" max="100" step="1">
+        </div>
+        <div class="field">
+          <label for="s-stale">List out of date after <span class="hint">days; 0 = never</span></label>
+          <input type="number" id="s-stale" min="0" max="365" step="1">
+        </div>
+      </div>
+      <div class="field">
+        <label for="s-watch">Watched destinations <span class="hint">ISO codes or names, comma-separated — a starting list; regimes change, so check current rules and your bank's policy</span></label>
+        <input type="text" id="s-watch">
+      </div>
+      <div class="field">
+        <label for="s-keywords">SCOMET / dual-use keywords <span class="hint">one per line as <code>term | group</code> — indicative; the SCOMET list is amended by DGFT notification</span></label>
+        <textarea id="s-keywords" rows="12" spellcheck="false"></textarea>
+      </div>
+      <div class="btnrow">
+        <button class="btn primary" type="submit">Save settings</button>
+        <button class="btn ghost" type="button" id="s-defaults">Put back the defaults</button>
+      </div>
+    </form>
+    <p class="note">The data file is <span id="data-file-full"></span>. Back it up by copying that one file; it holds your lists, settings and the whole log.</p>
+  </section>
+
+  <p class="note">This is a screening aid, not legal advice and not a licence decision. A clear result means no name came within your threshold on the lists you loaded, on the day you loaded them — nothing more. It does not apply ownership rules (a company owned by a listed party can be sanctioned without being named), does not read sectoral or export-control entity lists you have not imported, and cannot decide whether goods are SCOMET items. Confirm a possible match with your bank or a compliance adviser, and goods classification with DGFT, before you ship.</p>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <span>Open MSME · free tools for small businesses · MIT licensed</span>
+    <span>Nothing leaves this computer</span>
+  </div>
+</footer>
+
+<script src="assets/ui.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

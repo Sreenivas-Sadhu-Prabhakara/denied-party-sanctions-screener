@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<export xmlns="http://eu.europa.ec/fpi/fsd/export" generationDate="2026-12-01T10:00:00.000+01:00" globalFileId="1">
+<sanctionEntity designationDetails="" unitedNationId="" euReferenceNumber="EU.9001.01" logicalId="9001">
+<remark>Fictional test record.</remark>
+<regulation regulationType="regulation" programme="RUS" logicalId="1"/>
+<subjectType code="enterprise" classificationCode="E"/>
+<nameAlias firstName="" middleName="" lastName="" wholeName="Ostrava Precision Engineering JSC" function="" gender="" title="" nameLanguage="" strong="true" logicalId="2"/>
+<nameAlias wholeName="OPE Ostrava" strong="true" logicalId="3"/>
+<address city="Minsk" countryIso2Code="BY" countryDescription="BELARUS" logicalId="4"/>
+</sanctionEntity>
+<sanctionEntity euReferenceNumber="EU.9002.02" logicalId="9002">
+<regulation programme="IRN" logicalId="5"/>
+<subjectType code="person" classificationCode="P"/>
+<nameAlias firstName="Mahdi" lastName="Farzanegan" wholeName="Mahdi Farzanegan" logicalId="6"/>
+<citizenship countryIso2Code="IR" countryDescription="IRAN" logicalId="7"/>
+<address countryIso2Code="00" countryDescription="UNKNOWN" logicalId="8"/>
+</sanctionEntity>
+</export>

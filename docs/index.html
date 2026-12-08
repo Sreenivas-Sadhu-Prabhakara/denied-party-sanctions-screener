@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'">
+<title>Denied-Party &amp; Sanctions Screener · Open MSME</title>
+<meta name="description" content="A free, single-binary tool for small exporters: screen a buyer, consignee or agent against the OFAC SDN, UN, EU and UK sanctions lists you download yourself, raise India SCOMET / dual-use questions about the goods, and keep a timestamped, hash-chained screening log for your bank or an audit.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<script src="assets/theme-init.js"></script>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/accent.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <span class="brand"><span class="dot"></span> Sanctions Screener <span class="tag">Open MSME</span></span>
+    <span class="sp"></span>
+    <a class="home" href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a>
+    <button class="themer" type="button" data-themer>Theme</button>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <p class="eyebrow">Export · India and the Philippines</p>
+    <h1>Denied-party and sanctions screening for small exporters</h1>
+    <p class="lede">Shipping to a sanctioned buyer brings penalties, frozen payments and a bank that will not handle your next bill. Enterprise screening tools are priced for banks, so most small exporters screen nobody. This one is free, runs on your own computer, and keeps the log your bank will ask for.</p>
+    <div class="who">
+      <span class="pill">Any exporter onboarding a new overseas buyer or agent</span>
+      <span class="pill reg">OFAC SDN · UN SC · EU FSF · UK · India SCOMET</span>
+      <span class="pill">One binary, runs on your own machine</span>
+    </div>
+  </section>
+
+  <div class="prose">
+
+    <h2>What it does</h2>
+    <p><strong>It screens every party to a deal.</strong> The buyer, the consignee if different, the end user, the agent, the notify party — each name, with its country if you have one, is compared against every list you have loaded. Word order, company forms (<code>Pvt Ltd</code>, <code>LLC</code>, <code>FZE</code>, <code>GmbH</code>…), the Indian <code>M/s</code>, accents and punctuation are ignored, and transliterated spellings — Mohammad, Muhammad; Andrei, Andrey — still match. Every name and every alias on each list is scored from 0 to 100.</p>
+    <p><strong>It reads the official files, as published.</strong> You download each list from its publisher in your own browser and import the file. The tool reads:</p>
+    <ul>
+      <li>the <strong>OFAC Specially Designated Nationals and Blocked Persons List</strong> — the legacy CSV files <code>sdn.csv</code>, <code>alt.csv</code> (aliases) and <code>add.csv</code> (addresses), and the same layout for OFAC's consolidated non-SDN list;</li>
+      <li>the <strong>UN Security Council Consolidated List</strong> — <code>consolidated.xml</code>;</li>
+      <li>the <strong>EU Consolidated Financial Sanctions List</strong> — the XML export;</li>
+      <li>the <strong>UK consolidated list</strong> — the CSV, read by its column headings (Name 1 to Name 6, group ID, regime, country, nationality);</li>
+      <li>and <strong>your own list</strong> in a simple CSV — a bank's restricted parties, or parties you have refused before.</li>
+    </ul>
+    <p>Each import records the file's SHA-256, its size and the date it states, so every screening afterwards can be tied to the exact version of the list it ran against. A list older than seven days (you choose) is flagged out of date and puts every screening up for review until you import the current file.</p>
+
+    <p><strong>It raises SCOMET and dual-use questions.</strong> Type what you are shipping and the description is checked against an editable list of keywords grouped by the kind of controlled item they point to — nuclear, chemical precursors, biological equipment, materials processing, aerospace and drones, munitions, electronics and encryption. Nine end-use red-flag questions — vague end use, a product that does not fit the buyer's business, transshipment, a freight forwarder as consignee, unusual payment — can be ticked. Any hit or ticked flag puts the deal up for review.</p>
+
+    <p><strong>It gives one answer, with reasons.</strong> <em>Strong match — do not proceed</em>, <em>Review before you proceed</em>, <em>No match on the lists loaded</em>, or <em>Not screened</em> when no official list is loaded. The reasons say what was found and what was not checked: a clear result always lists the lists that were not loaded.</p>
+
+    <p><strong>It keeps a log an auditor can check.</strong> Every screening, decision, list import and settings change is a numbered, timestamped entry. Nothing is edited after the fact: clearing a possible match is a new entry pointing at the screening it settles, and clearing a match or refusing a party needs a note saying why. Each entry carries the SHA-256 of the one before it, so <code>Verify the log</code> finds any entry edited, deleted or reordered in the data file. The log downloads as CSV.</p>
+
+    <h2>Worked example</h2>
+    <p>An exporter in Coimbatore gets an enquiry for a 5-axis machining centre from a trading company in Dubai, to be shipped to a consignee in a third country.</p>
+    <pre>Buyer       Veltramos Holding LLC          United Arab Emirates
+Consignee   Pacific Freight Lines          (not known)
+Goods       1 x 5-axis CNC vertical machining centre
+Red flags   [x] ship-to country differs from the buyer's country
+
+Strong match — do not proceed until this is cleared            S-000014
+  1 name match scored 92 or more against a listed party
+  the goods description mentions "5 axis" — check the item against
+    India's SCOMET list before export
+  1 end-use red flag was ticked
+
+BUYER  Veltramos Holding LLC
+  100  VELTRAMOS HOLDING CO.        strong match
+       OFAC SDN · 101 · entity · listed countries Iran
+       country check: differs from United Arab Emirates
+CONSIGNEE  Pacific Freight Lines
+  No listed name scored 80 or more.</pre>
+    <p>The names in this example are invented. The country differs, which is a reason to look harder, not a reason to clear it: a listed company trades through other jurisdictions. The exporter compares the registration details, finds the match is real, and records <em>Do not deal — listed under OFAC SDN 101</em>. That decision becomes entry D-000015, linked to the screening, and is in the CSV the bank receives.</p>
+
+    <h2>Who it's for</h2>
+    <p>Small exporters in <strong>India</strong> and the <strong>Philippines</strong> — engineering goods, chemicals, electronics, garments, food, handicrafts — and their agents, onboarding a new overseas buyer. Most have no compliance officer and no screening subscription, but a bank that is asking for screening evidence before it handles a documentary collection, a letter of credit or an inward remittance.</p>
+
+    <h2>The rules it implements</h2>
+    <p><strong>The lists.</strong> The four lists it reads are the ones banks screen trade payments against: the OFAC SDN list (US Treasury, Office of Foreign Assets Control), the UN Security Council Consolidated List, the EU Consolidated Financial Sanctions List (European Commission), and the UK consolidated list (HM Treasury's Office of Financial Sanctions Implementation, with the FCDO). The tool applies none of their legal effects itself — it tells you whether a name is on them.</p>
+    <p><strong>SCOMET.</strong> India controls the export of Special Chemicals, Organisms, Materials, Equipment and Technologies — SCOMET — through the list in <strong>Appendix 3 to Schedule 2 of the ITC(HS) Classification of Export and Import Items</strong>, issued by the Directorate General of Foreign Trade under the <strong>Foreign Trade (Development and Regulation) Act, 1992</strong>; the <strong>Weapons of Mass Destruction and their Delivery Systems (Prohibition of Unlawful Activities) Act, 2005</strong> sits alongside it. Whether an item is SCOMET depends on its technical parameters against the entry, which no keyword can decide — the tool raises the question and points you at the list.</p>
+    <p><strong>Bank KYC / AML expectations.</strong> Banks expect a trade customer to know its counterparty and to keep evidence of the checks it did. The screening log is that evidence: who was screened, by whom, when, against which version of which list, what came up and what was decided.</p>
+
+    <h2>Install &amp; run</h2>
+    <p>One binary, nothing outside the Go standard library. With Go 1.25 or later:</p>
+    <pre>git clone https://github.com/Sreenivas-Sadhu-Prabhakara/denied-party-sanctions-screener
+cd denied-party-sanctions-screener
+go build -o denied-party-sanctions-screener .
+./denied-party-sanctions-screener
+
+# choose a different port or data file
+./denied-party-sanctions-screener -addr 127.0.0.1:8137 -data ~/screening.json
+
+# run the tests
+go test ./...</pre>
+    <p>Then open <code>http://127.0.0.1:8080/</code>. It binds to the loopback address only. Go to <strong>Sanctions lists</strong>, download each list from the address shown, and import it. To try the screens first, load the <strong>fictional demo list</strong> — six invented names; with only the demo list loaded every result reads “not screened”, and demo matches never count towards a real outcome.</p>
+
+    <h2>What it stores</h2>
+    <p>One JSON file at the path given by <code>-data</code>, holding the imported lists, your settings and the whole log. It is written with owner-only permissions and atomically — to a temporary file, then renamed into place — so an interrupted write cannot corrupt the log. Back it up by copying that file.</p>
+    <p>Nothing leaves your machine. The tool makes <strong>no outbound network call of any kind</strong>: no list download, no API, no telemetry, no update check. Your buyers' names are never sent to anybody — which is also why it cannot fetch the lists for you.</p>
+
+    <h2>Features</h2>
+    <div class="featgrid">
+      <div class="feat"><h3>Four official lists</h3><p>OFAC SDN (and non-SDN), UN, EU and UK, each read from the file its publisher distributes, plus your own list in a simple CSV.</p></div>
+      <div class="feat"><h3>Fuzzy name matching</h3><p>Order-free word pairing with Jaro-Winkler similarity, company forms and honorifics ignored, every alias scored. Thresholds are yours.</p></div>
+      <div class="feat"><h3>Every party to a deal</h3><p>Buyer, consignee, end user, agent, notify party, bank — up to eight in one screening, each with its own country check.</p></div>
+      <div class="feat"><h3>Watched destinations</h3><p>A country list you edit puts any deal touching it up for review, whatever the name result.</p></div>
+      <div class="feat"><h3>SCOMET / dual-use prompts</h3><p>Goods keywords in seven groups and nine end-use red flags. Questions, never a classification.</p></div>
+      <div class="feat"><h3>Hash-chained log</h3><p>Append-only, numbered, timestamped in UTC, verifiable, and downloadable as CSV for your bank.</p></div>
+      <div class="feat"><h3>Batch re-screening</h3><p>After a list update, re-screen your whole buyer list from a CSV — each row logged as its own screening.</p></div>
+      <div class="feat"><h3>Version pinning</h3><p>Every import's SHA-256 is logged; every screening records the lists it ran against and how old they were.</p></div>
+    </div>
+
+    <h2>Scope, and where we stopped short</h2>
+    <details class="assumptions">
+      <summary>Every figure, and what it is based on</summary>
+      <p><strong>Review at 80, strong at 92.</strong> This tool's own starting points from testing on name variants — no regulator sets a matching threshold. Lower them to catch more and review more.</p>
+      <p><strong>Out of date after 7 days.</strong> A convention. The lists change without notice, sometimes several times a week.</p>
+      <p><strong>Watched destinations: Belarus, Cuba, Iran, North Korea, Russia, Syria.</strong> A starting list of countries under broad sanctions programmes. Regimes are imposed and lifted; check current rules and your bank's policy and edit it.</p>
+      <p><strong>SCOMET keywords.</strong> Indicative terms, not the SCOMET list. The list is amended by DGFT notification; edit the keywords to your own products.</p>
+    </details>
+    <div class="note">
+      <p><strong>A clear result means no name scored above your threshold on the lists you loaded, on the day you loaded them — nothing more.</strong> The tool does not apply ownership rules (an entity owned by listed parties can be sanctioned without being named on any list), does not read sectoral or export-control entity lists such as the US Entity List unless you import them as your own list, does not match across scripts (a name in Cyrillic or Arabic only matches the same script), and cannot decide whether goods are SCOMET items or need a licence.</p>
+      <p>The UK reader is written for the consolidated list's CSV layout with Name 1 to Name 6 columns; if a publisher changes its file layout, the import is refused with a message rather than read wrongly, and the simple format is the fallback. This is a screening aid, not legal advice. Confirm a possible match with your bank or a compliance adviser, and goods classification with DGFT, before you ship.</p>
+    </div>
+
+  </div>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <span>Open MSME · free tools for small businesses · MIT licensed</span>
+    <span><a href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a> · <a href="https://github.com/Sreenivas-Sadhu-Prabhakara/denied-party-sanctions-screener">Source</a></span>
+  </div>
+</footer>
+
+<script src="assets/ui.js"></script>
+</body>
+</html>
