@@ -6,6 +6,7 @@
 <subjectType code="enterprise" classificationCode="E"/>
 <nameAlias firstName="" middleName="" lastName="" wholeName="Ostrava Precision Engineering JSC" function="" gender="" title="" nameLanguage="" strong="true" logicalId="2"/>
 <nameAlias wholeName="OPE Ostrava" strong="true" logicalId="3"/>
+<nameAlias wholeName="Ostrava Precision" strong="false" logicalId="31"/>
 <address city="Minsk" countryIso2Code="BY" countryDescription="BELARUS" logicalId="4"/>
 </sanctionEntity>
 <sanctionEntity euReferenceNumber="EU.9002.02" logicalId="9002">
@@ -13,6 +14,8 @@
 <subjectType code="person" classificationCode="P"/>
 <nameAlias firstName="Mahdi" lastName="Farzanegan" wholeName="Mahdi Farzanegan" logicalId="6"/>
 <citizenship countryIso2Code="IR" countryDescription="IRAN" logicalId="7"/>
+<birthdate circa="false" calendarType="GREGORIAN" city="Shiraz" birthdate="1972-05-14" dayOfMonth="14" monthOfYear="5" year="1972" countryIso2Code="IR" countryDescription="IRAN" logicalId="71"/>
+<identification diplomatic="false" knownExpired="false" number="X9000001" identificationTypeCode="passport" identificationTypeDescription="Passport" countryIso2Code="IR" countryDescription="IRAN" logicalId="72"/>
 <address countryIso2Code="00" countryDescription="UNKNOWN" logicalId="8"/>
 </sanctionEntity>
 </export>

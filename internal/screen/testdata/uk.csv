@@ -1,6 +1,8 @@
-Last Updated,28/11/2026
-Name 6,Name 1,Name 2,Name 3,Name 4,Name 5,Title,DOB,Country of Birth,Nationality,Address 1,Country,Other Information,Group Type,Alias Type,Regime,Listed On,Group ID
-GRANVILLE MARITIME SERVICES,,,,,,,,,,1 Dock Road,Panama,Fictional test record,Entity,Primary name,Russia,01/01/2023,77001
-GRANVILLE MARINE,,,,,,,,,,,,,Entity,AKA,Russia,01/01/2023,77001
-VOSKRESENSKY,Andrei,Pavlovich,,,,Mr,01/01/1965,Ukraine,(1) Russia (2) Cyprus,,,,Individual,Primary name,Russia,01/01/2023,77002
-VOSKRESENSKII,Andrey,,,,,,,,,,,,Individual,AKA,Russia,01/01/2023,77002
+Report Date: 14-Dec-2026
+Last Updated,Unique ID,OFSI Group ID,UN Reference Number,Name 6,Name 1,Name 2,Name 3,Name 4,Name 5,Name type,Alias strength,Title,Name non-latin script,Non-latin script type,Non-latin script language,Regime Name,Designation Type,Designation source,Sanctions Imposed,Other Information,UK Statement of Reasons,Address Line 1,Address Line 2,Address Line 3,Address Line 4,Address Line 5,Address Line 6,Address Postal Code,Address Country,Phone number,Website,Email address,Date Designated,D.O.B,Nationality(/ies),National Identifier number,National Identifier additional information,Passport number,Passport additional information,Position,Gender,Town of birth,Country of birth,Type of entity,Subsidiaries,Parent company,Business registration number (s),IMO number,Current owner/operator (s),Previous owner/operator (s),Current believed flag of ship,Previous flags,Type of ship,Tonnage of ship,Length of ship,Year Built,Hull identification number (HIN)
+14/12/2026,RUS0901,77001,,GRANVILLE MARITIME SERVICES,,,,,,Primary name,,,,,,Russia,Entity,UK autonomous,"Asset freeze, trust services","Fictional test record, invented for this repository.",,1 Dock Road,,,,,,,Panama,,,,01/01/2023,,,,,,,,,,,Private company,,,,,,,,,,,,,
+14/12/2026,RUS0901,77001,,GRANVILLE MARITIME SERVICES,,,,,,Primary name,,,,,,Russia,Entity,,,,,"Office 4, Harbour House",,,,,,,Panama,,,,01/01/2023,,,,,,,,,,,,,,,,,,,,,,,,
+14/12/2026,RUS0901,77001,,GRANVILLE MARINE,,,,,,AKA,Strong,,,,,Russia,Entity,,,,,,,,,,,,,,,,01/01/2023,,,,,,,,,,,,,,,,,,,,,,,,
+14/12/2026,RUS0902,,,VOSKRESENSKY,Andrei,Pavlovich,,,,Primary name,,Mr,Воскресенский,Cyrillic,,Russia,Individual,UK autonomous,,Fictional test record.,,,,,,,,,,,,,01/01/2023,01/01/1965,(1) Russia (2) Cyprus,,,,,,Male,Kharkiv,Ukraine,,,,,,,,,,,,,,
+14/12/2026,RUS0902,,,VOSKRESENSKIY,Andrei,,,,,Primary name variation,,,,,,Russia,Individual,,,,,,,,,,,,,,,,01/01/2023,,,,,,,,,,,,,,,,,,,,,,,,
+14/12/2026,RUS0902,,,VOSKRESENSKII,Andrey,,,,,AKA,Strong,,,,,Russia,Individual,,,,,,,,,,,,,,,,01/01/2023,,,,,,,,,,,,,,,,,,,,,,,,

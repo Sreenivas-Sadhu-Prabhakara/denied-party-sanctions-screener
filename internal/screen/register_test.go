@@ -63,8 +63,8 @@ func TestScreenFindsAliasesAcrossLists(t *testing.T) {
 		{"Veltramos Group", OFACSDN, "101"},                // OFAC alias file
 		{"Tareq Nuwairi", UN, "QDi.900"},                   // UN alias
 		{"OPE Ostrava", EU, "EU.9001.01"},                  // EU second nameAlias
-		{"Granville Marine", UK, "77001"},                  // UK AKA row
-		{"Andrey Voskresenskii", UK, "77002"},              // UK alias, transliterated
+		{"Granville Marine", UK, "RUS0901"},                // UK AKA row
+		{"Andrey Voskresenskii", UK, "RUS0902"},            // UK alias, transliterated
 		{"Koryang Mining Trading Corp", UN, "KPe.900"},     // company form differs
 		{"Ilyich Pyotr Dravinsky", OFACSDN, "102"},         // word order differs
 		{"Mehdi Farzanegan", EU, "EU.9002.02"},             // spelling differs

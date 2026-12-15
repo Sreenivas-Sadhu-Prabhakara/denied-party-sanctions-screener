@@ -44,20 +44,20 @@ type SourceInfo struct {
 func KnownSources() []SourceInfo {
 	return []SourceInfo{
 		{OFACSDN, "OFAC Specially Designated Nationals and Blocked Persons List (SDN)", "US Treasury, Office of Foreign Assets Control",
-			"sdn.csv, with alt.csv (aliases) and add.csv (addresses) — the legacy CSV files",
-			"ofac.treasury.gov → Sanctions List Service → SDN List → download the CSV files"},
+			"sdn.csv, with alt.csv (aliases), add.csv (addresses) and sdn_comments.csv (the rest of long remarks) — the legacy CSV files, which state no publication date of their own",
+			"ofac.treasury.gov → Sanctions List Service → SDN List → download SDN.CSV, ALT.CSV, ADD.CSV and SDN_COMMENTS.CSV, then import all four at once"},
 		{OFACCons, "OFAC Consolidated Sanctions List (non-SDN lists)", "US Treasury, Office of Foreign Assets Control",
-			"cons_prim.csv, cons_alt.csv, cons_add.csv — same layout as the SDN CSV files",
-			"ofac.treasury.gov → Sanctions List Service → Consolidated List → download the CSV files"},
+			"cons_prim.csv, cons_alt.csv, cons_add.csv, cons_comments.csv — same layout as the SDN CSV files",
+			"ofac.treasury.gov → Sanctions List Service → Consolidated List → download the CSV files and import them together"},
 		{UN, "UN Security Council Consolidated List", "United Nations Security Council",
-			"consolidated.xml",
-			"un.org/securitycouncil → Sanctions → United Nations Security Council Consolidated List → XML"},
+			"consolidated.xml — the date inside it is the night the UN generated the file, not the day the list last changed",
+			"un.org/securitycouncil → Sanctions → United Nations Security Council Consolidated List → XML (scsanctions.un.org/resources/xml/en/consolidated.xml)"},
 		{EU, "EU Consolidated Financial Sanctions List", "European Commission (DG FISMA)",
-			"the XML file (version 1.1) of the consolidated list",
-			"data.europa.eu → Consolidated list of persons, groups and entities subject to EU financial sanctions → XML"},
-		{UK, "UK sanctions list", "HM Treasury (OFSI) / FCDO",
-			"the CSV of the consolidated list, read by its column headings (Name 1 … Name 6)",
-			"gov.uk → UK sanctions list / OFSI consolidated list of asset freeze targets → CSV"},
+			"the XML file (version 1.1) of the consolidated list — not the CSV, whose rows split one party across several lines",
+			"data.europa.eu → Consolidated list of persons, groups and entities subject to EU financial sanctions → XML. The Commission's link carries a public token; the address refuses the download without it"},
+		{UK, "UK Sanctions List", "Foreign, Commonwealth & Development Office (FCDO)",
+			"UK-Sanctions-List.csv — 58 columns, read by their headings (Name 1 … Name 6, Unique ID)",
+			"gov.uk → The UK Sanctions List → CSV (sanctionslist.fcdo.gov.uk/docs/UK-Sanctions-List.csv). The separate OFSI consolidated list of asset freeze targets closed on 28 January 2026 — do not screen against an old ConList.csv"},
 	}
 }
 

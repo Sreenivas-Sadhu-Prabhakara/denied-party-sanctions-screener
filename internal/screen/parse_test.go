@@ -1,6 +1,7 @@
 package screen
 
 import (
+	"bytes"
 	"os"
 	"path/filepath"
 	"reflect"
@@ -40,7 +41,7 @@ func TestImportOFACThreeFilesInAnyOrder(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(l.Entries) != 3 || len(l.Files) != 3 {
+	if len(l.Entries) != 4 || len(l.Files) != 3 {
 		t.Fatalf("entries %d files %d", len(l.Entries), len(l.Files))
 	}
 	co := entryByID(t, l, "101")
@@ -58,11 +59,58 @@ func TestImportOFACThreeFilesInAnyOrder(t *testing.T) {
 	if ship.Type != "vessel" || !reflect.DeepEqual(ship.Countries, []string{"KP"}) {
 		t.Errorf("vessel flag should resolve: %+v", ship)
 	}
-	if len(warnings) != 1 || !strings.Contains(warnings[0], "1 alias or address rows") {
+	if len(warnings) != 1 || !strings.Contains(warnings[0], "1 alias, address or remarks rows") {
 		t.Errorf("want one orphan warning, got %v", warnings)
 	}
 	if l.Label != OFACSDN.Label() || l.ImportedAt != t0 {
 		t.Errorf("label/time wrong")
+	}
+}
+
+// OFAC tells you to download sdn_comments.csv with the other three; before it
+// was read, its two columns failed the whole import. Its text continues a
+// Remarks field cut off mid-word, so it has to be joined on before the
+// nationality is read out of the remarks.
+func TestImportOFACReadsTheRemarksSpilloverFile(t *testing.T) {
+	without, _, err := Import(OFACSDN, "", fixture(t, "sdn.csv", "alt.csv", "add.csv"), t0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := entryByID(t, without, "104"); !reflect.DeepEqual(got.Countries, []string{"AE"}) {
+		t.Errorf("without the spillover file the cut-off nationality cannot be read: %+v", got)
+	}
+	l, warnings, err := Import(OFACSDN, "", fixture(t, "sdn.csv", "alt.csv", "add.csv", "sdn_comments.csv"), t0)
+	if err != nil {
+		t.Fatalf("the four files OFAC publishes must import together: %v", err)
+	}
+	e := entryByID(t, l, "104")
+	if !strings.Contains(e.Remarks, "Registered 2014; nationality Iran;") {
+		t.Errorf("remarks not continued across the cut: %q", e.Remarks)
+	}
+	if !reflect.DeepEqual(e.Countries, []string{"AE", "IR"}) {
+		t.Errorf("nationality must be read after the remarks are joined: %+v", e)
+	}
+	if len(warnings) != 1 || !strings.Contains(warnings[0], "1 alias, address or remarks rows") {
+		t.Errorf("want only the orphan-alias warning, got %v", warnings)
+	}
+}
+
+// The files are served with CRLF records and one DOS end-of-file byte, and a
+// text value may itself contain "-0-" — only a whole field of it is the null.
+func TestImportOFACFileFraming(t *testing.T) {
+	raw := fixture(t, "sdn.csv")[0].Data
+	if !bytes.HasSuffix(raw, []byte("\r\n\x1a")) {
+		t.Fatal("the fixture no longer mirrors OFAC's CRLF + 0x1A framing")
+	}
+	l, _, err := Import(OFACSDN, "", []File{{Name: "sdn.csv", Data: raw}}, t0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(l.Entries) != 4 {
+		t.Errorf("the end-of-file byte must not become a fifth entry: %d", len(l.Entries))
+	}
+	if e := entryByID(t, l, "101"); !strings.Contains(e.Remarks, "CH-217-0-431-423-3") {
+		t.Errorf("\"-0-\" inside a text value is data, not a null: %q", e.Remarks)
 	}
 }
 
@@ -91,6 +139,8 @@ func TestImportUN(t *testing.T) {
 		t.Fatalf("published %q entries %d", l.PublishedOn, len(l.Entries))
 	}
 	ind := entryByID(t, l, "QDi.900")
+	// Three INDIVIDUAL_ALIAS elements, one of them with a blank ALIAS_NAME as
+	// the live file carries: a blank name must never be indexed.
 	if ind.Name != "TARIQ AL-NUWAYRI" || ind.Type != "individual" || len(ind.Aliases) != 2 {
 		t.Errorf("individual wrong: %+v", ind)
 	}
@@ -103,6 +153,16 @@ func TestImportUN(t *testing.T) {
 	}
 }
 
+func TestImportUNDateIsFlaggedAsAGenerationStamp(t *testing.T) {
+	_, warnings, err := Import(UN, "", fixture(t, "un.xml"), t0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(warnings) != 1 || !strings.Contains(warnings[0], "not the day the list last changed") {
+		t.Errorf("the owner must be told dateGenerated is a nightly stamp, got %v", warnings)
+	}
+}
+
 func TestImportEU(t *testing.T) {
 	l, _, err := Import(EU, "", fixture(t, "eu.xml"), t0)
 	if err != nil {
@@ -112,7 +172,7 @@ func TestImportEU(t *testing.T) {
 		t.Fatalf("published %q entries %d", l.PublishedOn, len(l.Entries))
 	}
 	co := entryByID(t, l, "EU.9001.01")
-	if co.Name != "Ostrava Precision Engineering JSC" || !reflect.DeepEqual(co.Aliases, []string{"OPE Ostrava"}) ||
+	if co.Name != "Ostrava Precision Engineering JSC" || !reflect.DeepEqual(co.Aliases, []string{"OPE Ostrava", "Ostrava Precision"}) ||
 		co.Type != "entity" || !reflect.DeepEqual(co.Countries, []string{"BY"}) || !reflect.DeepEqual(co.Programs, []string{"EU RUS"}) {
 		t.Errorf("entity wrong: %+v", co)
 	}
@@ -122,21 +182,27 @@ func TestImportEU(t *testing.T) {
 	}
 }
 
-func TestImportUKGroupsAliasesByGroupID(t *testing.T) {
+// The fixture is the UK Sanctions List layout: the "Report Date:" cell above a
+// 58-column heading row, Unique ID as the grouping key (an OFSI Group ID only
+// on the party designated before the lists merged), and one row per name and
+// address combination, so the Unique ID repeats.
+func TestImportUKGroupsAliasesByUniqueID(t *testing.T) {
 	l, _, err := Import(UK, "", fixture(t, "uk.csv"), t0)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if l.PublishedOn != "28/11/2026" || len(l.Entries) != 2 {
+	if l.PublishedOn != "14-Dec-2026" || len(l.Entries) != 2 {
 		t.Fatalf("published %q entries %d", l.PublishedOn, len(l.Entries))
 	}
-	co := entryByID(t, l, "77001")
+	co := entryByID(t, l, "RUS0901")
 	if co.Name != "GRANVILLE MARITIME SERVICES" || !reflect.DeepEqual(co.Aliases, []string{"GRANVILLE MARINE"}) ||
 		co.Type != "entity" || !reflect.DeepEqual(co.Countries, []string{"PA"}) {
-		t.Errorf("entity wrong: %+v", co)
+		t.Errorf("entity wrong (a repeated primary row must not become an alias): %+v", co)
 	}
-	p := entryByID(t, l, "77002")
-	if p.Name != "Andrei Pavlovich VOSKRESENSKY" || !reflect.DeepEqual(p.Aliases, []string{"Andrey VOSKRESENSKII"}) {
+	p := entryByID(t, l, "RUS0902")
+	// "Primary name variation" is an alias; it must not displace the primary.
+	if p.Name != "Andrei Pavlovich VOSKRESENSKY" ||
+		!reflect.DeepEqual(p.Aliases, []string{"Andrei VOSKRESENSKIY", "Andrey VOSKRESENSKII"}) {
 		t.Errorf("person names wrong: %+v", p)
 	}
 	// Nationality "(1) Russia (2) Cyprus"; country of birth is not read.

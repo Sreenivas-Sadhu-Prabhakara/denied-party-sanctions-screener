@@ -37,6 +37,9 @@ func Import(source Source, label string, files []File, now time.Time) (*List, []
 		entries, warnings, err = ParseOFAC(files)
 	case UN:
 		entries, published, err = ParseUN(text(files[0].Data))
+		if err == nil {
+			warnings = append(warnings, "the date in the UN file is the night the UN generated it, not the day the list last changed — the Security Council sanctions page states that date, and this file is regenerated nightly whether or not anything changed")
+		}
 	case EU:
 		entries, published, err = ParseEU(text(files[0].Data))
 	case UK:
@@ -103,13 +106,17 @@ func ofacField(s string) string {
 
 var ofacNationality = regexp.MustCompile(`(?i)\b(?:nationality|citizen)\s+([^;.]+)`)
 
-// ParseOFAC reads the OFAC legacy CSV files: the main file (sdn.csv or
-// cons_prim.csv, twelve columns), the alias file (alt.csv / cons_alt.csv, five
-// columns) and the address file (add.csv / cons_add.csv, six columns). Files
-// are told apart by their column count, not their names, so a renamed
-// download still works. The main file is required.
+// ParseOFAC reads the OFAC legacy CSV files, the layout set out in OFAC's own
+// SDN data specification (dat_spec.txt, updated 25 September 2023): the main
+// file (sdn.csv or cons_prim.csv, twelve columns), the alias file (alt.csv /
+// cons_alt.csv, five columns), the address file (add.csv / cons_add.csv, six
+// columns) and the remarks spillover file (sdn_comments.csv / cons_comments.csv,
+// two columns). OFAC tells you to download all four together. Files are told
+// apart by their column count, not their names, so a renamed download still
+// works. The main file is required. None of these files states a publication
+// date — only OFAC's XML does — so the import date is the only version marker.
 func ParseOFAC(files []File) ([]Entry, []string, error) {
-	var mainRows, altRows, addRows [][]string
+	var mainRows, altRows, addRows, commentRows [][]string
 	for _, f := range files {
 		rows, err := readCSV(text(f.Data), ',')
 		if err != nil {
@@ -129,8 +136,10 @@ func ParseOFAC(files []File) ([]Entry, []string, error) {
 			addRows = rows
 		case cols == 5:
 			altRows = rows
+		case cols == 2:
+			commentRows = rows
 		default:
-			return nil, nil, fmt.Errorf("%s does not look like an OFAC CSV file (expected 12, 6 or 5 columns, found %d)", f.Name, cols)
+			return nil, nil, fmt.Errorf("%s does not look like an OFAC CSV file (expected 12, 6, 5 or 2 columns, found %d)", f.Name, cols)
 		}
 	}
 	if mainRows == nil {
@@ -144,13 +153,25 @@ func ParseOFAC(files []File) ([]Entry, []string, error) {
 		warnings = append(warnings, "no address file (add.csv) was included: matches will carry no address country")
 	}
 
+	// sdn_comments.csv carries the rest of a Remarks field that the main file
+	// cuts off at 1,000 characters. It continues mid-word, so it joins on with
+	// no separator, and it must be joined before the nationality is read out.
+	comments := map[string]string{}
+	for _, r := range commentRows {
+		if len(r) < 2 || !isDigits(strings.TrimSpace(r[0])) {
+			continue
+		}
+		comments[strings.TrimSpace(r[0])] += ofacField(r[1])
+	}
+
 	byNum := map[string]int{}
 	var entries []Entry
 	for _, r := range mainRows {
 		if len(r) < 12 || !isDigits(strings.TrimSpace(r[0])) {
 			continue // a header row, or a blank line
 		}
-		e := Entry{ID: strings.TrimSpace(r[0]), Name: ofacField(r[1]), Remarks: ofacField(r[11])}
+		id := strings.TrimSpace(r[0])
+		e := Entry{ID: id, Name: ofacField(r[1]), Remarks: ofacField(r[11]) + comments[id]}
 		switch t := strings.ToLower(ofacField(r[2])); t {
 		case "individual", "vessel", "aircraft":
 			e.Type = t
@@ -174,6 +195,11 @@ func ParseOFAC(files []File) ([]Entry, []string, error) {
 		entries = append(entries, e)
 	}
 	orphans := 0
+	for id := range comments {
+		if _, ok := byNum[id]; !ok {
+			orphans++
+		}
+	}
 	for _, r := range altRows {
 		if len(r) < 4 || !isDigits(strings.TrimSpace(r[0])) {
 			continue
@@ -201,7 +227,7 @@ func ParseOFAC(files []File) ([]Entry, []string, error) {
 		}
 	}
 	if orphans > 0 {
-		warnings = append(warnings, fmt.Sprintf("%d alias or address rows point at an entry number the main file does not have — were the three files downloaded at the same time?", orphans))
+		warnings = append(warnings, fmt.Sprintf("%d alias, address or remarks rows point at an entry number the main file does not have — were the files downloaded at the same time?", orphans))
 	}
 	return entries, warnings, nil
 }
@@ -251,9 +277,14 @@ type unAddress struct {
 	Country string `xml:"COUNTRY"`
 }
 
-// ParseUN reads the UN Security Council Consolidated List XML. Aliases the
-// UN marks "Low" quality are kept: a screener should see them, and the score
-// still has to clear the threshold.
+// ParseUN reads the UN Security Council Consolidated List XML, the layout of
+// the UN's own schema at scsanctions.un.org/sc-sanctions.xsd (no namespace,
+// named from the file by xsi:noNamespaceSchemaLocation). Aliases the UN marks
+// "Low" quality are kept: a screener should see them, and the score still has
+// to clear the threshold; an alias with a blank ALIAS_NAME, which the file does
+// carry, is dropped by finish rather than indexed as a name that matches
+// everything. The dateGenerated attribute is the night the file was built, not
+// the day the list last changed.
 func ParseUN(s string) ([]Entry, string, error) {
 	var doc unList
 	if err := xml.Unmarshal([]byte(s), &doc); err != nil {
@@ -370,13 +401,21 @@ func ParseEU(s string) ([]Entry, string, error) {
 
 var numberedList = regexp.MustCompile(`\(\d+\)|;`)
 
-// ParseUK reads the UK consolidated list CSV by its column headings. It finds
-// the heading row by the "Name 6" column, builds each name from Name 1 to
-// Name 5 followed by Name 6 (the surname, or an entity's whole name), and
-// gathers the rows that share a group or unique ID into one party with its
-// aliases. Any column headed with "country" or "nationality" is read for
-// countries. A "Last Updated" line above the headings is kept as the
-// publication date.
+// ParseUK reads the UK Sanctions List CSV (FCDO) by its column headings — the
+// 58-column file published since 3 December 2025, which has been the single
+// source for UK sanctions designations since the OFSI Consolidated List closed
+// at 9am on 28 January 2026. Reading by heading, not by position, means an
+// archived OFSI ConList.csv still imports.
+//
+// It finds the heading row by the "Name 6" column, builds each name from Name 1
+// to Name 5 followed by Name 6 (the surname, or an entity's whole name), and
+// gathers the rows that share a Unique ID — the UK's grouping key since the
+// merge; an OFSI Group ID is now only carried by parties designated before it —
+// into one party with its aliases. The file has one row per name and address
+// combination, so a Unique ID repeats. Any column headed with "country" or
+// "nationality", other than a birth column, is read for countries. The single
+// "Report Date:" cell above the headings (or a "Last Updated" line in an
+// archived OFSI file) is kept as the publication date.
 func ParseUK(s string) ([]Entry, string, error) {
 	rows, err := readCSV(s, ',')
 	if err != nil {
@@ -389,8 +428,12 @@ func ParseUK(s string) ([]Entry, string, error) {
 			head = i
 			break
 		}
-		if len(r) > 1 && strings.EqualFold(strings.TrimSpace(r[0]), "last updated") {
-			published = strings.TrimSpace(r[1])
+		if len(r) > 0 {
+			if v, ok := cutPrefixFold(strings.TrimSpace(r[0]), "report date:"); ok {
+				published = v
+			} else if len(r) > 1 && strings.EqualFold(strings.TrimSpace(r[0]), "last updated") {
+				published = strings.TrimSpace(r[1])
+			}
 		}
 	}
 	if head < 0 {
@@ -438,7 +481,8 @@ func ParseUK(s string) ([]Entry, string, error) {
 			out = append(out, Entry{ID: id})
 		}
 		e := &out[i]
-		primary := strings.Contains(strings.ToLower(cell(r, typeCol)), "primary")
+		nameType := strings.ToLower(cell(r, typeCol))
+		primary := strings.Contains(nameType, "primary") && !strings.Contains(nameType, "variation")
 		switch {
 		case primary && e.Name == "":
 			e.Name = name
@@ -471,6 +515,14 @@ func ParseUK(s string) ([]Entry, string, error) {
 		}
 	}
 	return out, published, nil
+}
+
+// cutPrefixFold cuts a prefix whatever its case and trims what is left.
+func cutPrefixFold(s, prefix string) (string, bool) {
+	if len(s) < len(prefix) || !strings.EqualFold(s[:len(prefix)], prefix) {
+		return "", false
+	}
+	return strings.TrimSpace(s[len(prefix):]), true
 }
 
 func col(header []string, names ...string) int {
