@@ -31,9 +31,10 @@ Any exporter — in India or the Philippines — onboarding a new overseas buyer
 | Screens names against the Consolidated List of persons, groups and entities subject to EU financial sanctions | European Commission |
 | Screens names against the UK Sanctions List | Foreign, Commonwealth & Development Office (FCDO). The separate OFSI Consolidated List of asset freeze targets closed at 9am on 28 January 2026 and the UK Sanctions List is now the only source for UK designations — an old `ConList.csv` still imports, but it is a withdrawn file |
 | Raises SCOMET questions on the goods and points to the control list | SCOMET list, Appendix 3 to Schedule 2 of the ITC(HS) Classification of Export and Import Items (DGFT), under the Foreign Trade (Development and Regulation) Act, 1992; Weapons of Mass Destruction and their Delivery Systems (Prohibition of Unlawful Activities) Act, 2005 |
+| Sends a deal touching Syria to review with this reason: US country-wide sanctions ended on 1 July 2025 (Executive Order 14312), named persons stay blocked, and the UK's Syria sanctions regime is still in force (`watchNotes` in `internal/screen/register.go`) | [OFAC, Syria sanctions: inactive and archived](https://ofac.treasury.gov/sanctions-programs-and-country-information/syria-sanctions-inactive-and-archived); [GOV.UK, UK sanctions on Syria](https://www.gov.uk/government/collections/uk-sanctions-on-syria) (updated 1 May 2026). Both read 22 Dec 2026. The EU position was **not** checked |
 | Keeps a record of who was screened, when, by whom, against which list version, and what was decided | Bank KYC / AML expectations for trade customers (counterparty due diligence evidence) |
 
-Thresholds (review 80, strong 92), the 7-day out-of-date limit, the watched-destination list (BY, CU, IR, KP, RU, SY) and the SCOMET keywords are **this tool's defaults, not regulatory figures** — all are editable in Settings, and every change is logged. Regimes change: check current rules.
+Thresholds (review 80, strong 92), the 7-day out-of-date limit, the watched-destination list (BY, CU, IR, KP, RU, SY; Syria stays for the reason in the table below, not for US country-wide sanctions) and the SCOMET keywords are **this tool's defaults, not regulatory figures** — all are editable in Settings, and every change is logged. Regimes change: check current rules.
 
 ## Install and run
 

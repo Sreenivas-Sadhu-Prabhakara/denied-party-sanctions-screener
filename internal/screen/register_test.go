@@ -302,3 +302,22 @@ func TestDemoMatchesNeverDecideARealScreening(t *testing.T) {
 		t.Errorf("reasons %v", res.Reasons)
 	}
 }
+
+// Syria still goes to review, but never as a country under US country-wide
+// sanctions: those ended on 1 July 2025.
+func TestScreenSyriaReviewGivesTheCurrentReason(t *testing.T) {
+	r := loaded(t)
+	res := screenOne(t, r, buyer("Sunrise Overseas Traders", "Syria"), t0)
+	if res.Outcome != OutcomeReview || !res.Parties[0].WatchedDest {
+		t.Fatalf("outcome %s parties %+v", res.Outcome, res.Parties)
+	}
+	all := strings.Join(res.Reasons, " ")
+	for _, want := range []string{"Syria", "ended on 1 July 2025", "UK's Syria sanctions regime is still in force"} {
+		if !strings.Contains(all, want) {
+			t.Errorf("reasons %q do not say %q", all, want)
+		}
+	}
+	if strings.Contains(all, "Syria, is on your watch list of sanctioned destinations") {
+		t.Errorf("Syria still called a sanctioned destination: %v", res.Reasons)
+	}
+}

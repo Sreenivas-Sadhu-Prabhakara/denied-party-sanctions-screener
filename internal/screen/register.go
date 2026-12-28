@@ -20,11 +20,30 @@ const (
 )
 
 // DefaultWatchCountries is a starting list of destinations that put a
-// screening up for review whatever the name result, because broad sanctions
-// programmes apply to them. Which countries belong here changes as regimes are
-// imposed and lifted — check current rules and your bank's own policy, and
-// edit the list.
+// screening up for review whatever the name result, because sanctions
+// programmes that reach well beyond named persons apply to them. Which
+// countries belong here changes as regimes are imposed and lifted — check
+// current rules and your bank's own policy, and edit the list. Syria stays on
+// it for the reason in watchNotes, not because of US country-wide sanctions.
 func DefaultWatchCountries() []string { return []string{"BY", "CU", "IR", "KP", "RU", "SY"} }
+
+// watchNotes replace the generic "sanctioned destination" reason for a watched
+// country whose position has changed, so a review is asked for with the true
+// reason. Sources: https://ofac.treasury.gov/sanctions-programs-and-country-information/syria-sanctions-inactive-and-archived
+// (US, Executive Order 14312, effective 1 July 2025) and
+// https://www.gov.uk/government/collections/uk-sanctions-on-syria (UK, page
+// updated 1 May 2026); both read 22 December 2026. The EU position was not checked.
+var watchNotes = map[string]string{
+	"SY": "US country-wide sanctions on Syria ended on 1 July 2025 (Executive Order 14312), but named persons stay blocked and the UK's Syria sanctions regime is still in force — screen the buyer against the lists and check UK, EU and export-control rules for the goods",
+}
+
+// watchReason is the review reason for a party whose country is on the watch list.
+func watchReason(role, country string) string {
+	if note, ok := watchNotes[country]; ok {
+		return fmt.Sprintf("the %s's country, %s, is on your watch list: %s", role, CountryName(country), note)
+	}
+	return fmt.Sprintf("the %s's country, %s, is on your watch list of sanctioned destinations", role, CountryName(country))
+}
 
 // Settings are the owner's thresholds and lists.
 type Settings struct {
@@ -345,7 +364,7 @@ func (r *Register) Screen(q Request, now time.Time) Result {
 	for _, p := range res.Parties {
 		if p.WatchedDest {
 			review = true
-			res.Reasons = append(res.Reasons, fmt.Sprintf("the %s's country, %s, is on your watch list of sanctioned destinations", p.Party.Role, CountryName(p.Party.Country)))
+			res.Reasons = append(res.Reasons, watchReason(p.Party.Role, p.Party.Country))
 		}
 	}
 	if len(res.GoodsHits) > 0 {
