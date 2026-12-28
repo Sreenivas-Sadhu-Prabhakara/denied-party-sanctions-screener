@@ -29,18 +29,18 @@ func DefaultWatchCountries() []string { return []string{"BY", "CU", "IR", "KP", 
 
 // watchNotes replace the generic "sanctioned destination" reason for a watched
 // country whose position has changed, so a review is asked for with the true
-// reason. Sources: https://ofac.treasury.gov/sanctions-programs-and-country-information/syria-sanctions-inactive-and-archived
+// reason. %s is the role of the party in that country. Sources: https://ofac.treasury.gov/sanctions-programs-and-country-information/syria-sanctions-inactive-and-archived
 // (US, Executive Order 14312, effective 1 July 2025) and
 // https://www.gov.uk/government/collections/uk-sanctions-on-syria (UK, page
 // updated 1 May 2026); both read 22 December 2026. The EU position was not checked.
 var watchNotes = map[string]string{
-	"SY": "US country-wide sanctions on Syria ended on 1 July 2025 (Executive Order 14312), but named persons stay blocked and the UK's Syria sanctions regime is still in force — screen the buyer against the lists and check UK, EU and export-control rules for the goods",
+	"SY": "US country-wide sanctions on Syria ended on 1 July 2025 (Executive Order 14312), but named persons stay blocked and the UK's Syria sanctions regime is still in force — screen the %s against the lists and check UK, EU and export-control rules for the goods",
 }
 
 // watchReason is the review reason for a party whose country is on the watch list.
 func watchReason(role, country string) string {
 	if note, ok := watchNotes[country]; ok {
-		return fmt.Sprintf("the %s's country, %s, is on your watch list: %s", role, CountryName(country), note)
+		return fmt.Sprintf("the %s's country, %s, is on your watch list: %s", role, CountryName(country), fmt.Sprintf(note, role))
 	}
 	return fmt.Sprintf("the %s's country, %s, is on your watch list of sanctioned destinations", role, CountryName(country))
 }

@@ -321,3 +321,17 @@ func TestScreenSyriaReviewGivesTheCurrentReason(t *testing.T) {
 		t.Errorf("Syria still called a sanctioned destination: %v", res.Reasons)
 	}
 }
+
+// The Syria reason names the party that is in Syria, not always the buyer.
+func TestScreenSyriaReasonNamesTheConsigneeNotTheBuyer(t *testing.T) {
+	r := loaded(t)
+	q := Request{Parties: []Party{{Role: "buyer", Name: "Gulf Star Trading LLC", Country: "United Arab Emirates"}, {Role: "consignee", Name: "Al Noor Logistics", Country: "Syria"}}}
+	res := screenOne(t, r, q, t0)
+	if res.Outcome != OutcomeReview {
+		t.Fatalf("outcome %s", res.Outcome)
+	}
+	all := strings.Join(res.Reasons, " ")
+	if !strings.Contains(all, "screen the consignee against the lists") || strings.Contains(all, "screen the buyer") || strings.Contains(all, "%!") {
+		t.Errorf("reasons %q", all)
+	}
+}
